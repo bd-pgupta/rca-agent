@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "0.1",
+  "request": {
+    "jiraKey": "POLUIG-1002",
+    "repository": "example/polaris",
+    "suppliedPullRequestUrl": null,
+    "requestedTargetSha": null
+  },
+  "ticket": {
+    "availability": "not_available",
+    "key": "POLUIG-1002",
+    "url": "https://jira.example/browse/POLUIG-1002",
+    "summary": "Synthetic ambiguous issue",
+    "status": "Done",
+    "fields": [],
+    "comments": [],
+    "triage": {
+      "availability": "not_available",
+      "summary": null,
+      "sourceUrl": null
+    }
+  },
+  "pullRequest": {
+    "resolution": "ambiguous",
+    "candidates": [
+      {
+        "repository": "example/polaris",
+        "url": "https://github.com/example/polaris/pull/51",
+        "title": "Synthetic change one",
+        "number": 51,
+        "merged": true,
+        "mergeCommitSha": "1111111111111111111111111111111111111111"
+      },
+      {
+        "repository": "example/polaris",
+        "url": "https://github.com/example/polaris/pull/52",
+        "title": "Synthetic change two",
+        "number": 52,
+        "merged": true,
+        "mergeCommitSha": "2222222222222222222222222222222222222222"
+      }
+    ],
+    "selected": null,
+    "related": [],
+    "association": {
+      "basis": "unknown",
+      "evidenceUrl": null,
+      "note": "More than one plausible PR; reviewer confirmation required."
+    }
+  },
+  "codeEvidence": {
+    "targets": []
+  },
+  "evidenceMap": {
+    "requirement": {
+      "availability": "not_available",
+      "summary": null,
+      "references": []
+    },
+    "symptom": {
+      "availability": "not_available",
+      "summary": null,
+      "references": []
+    },
+    "triage": {
+      "availability": "not_available",
+      "summary": null,
+      "references": []
+    },
+    "rootCause": {
+      "availability": "not_available",
+      "summary": null,
+      "references": []
+    },
+    "fix": {
+      "availability": "not_available",
+      "summary": null,
+      "references": []
+    },
+    "verification": {
+      "availability": "not_available",
+      "summary": null,
+      "references": []
+    }
+  }
+}

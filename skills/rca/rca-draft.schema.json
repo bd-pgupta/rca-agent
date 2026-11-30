@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nanoclaw.local/rca/rca-draft.schema.json",
+  "title": "POLUIG RCA draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "metadata",
+    "ticket",
+    "triage",
+    "requirement",
+    "whatBroke",
+    "rootCause",
+    "whatWeMissed",
+    "fix",
+    "impact",
+    "verification",
+    "statusDetails",
+    "followUp",
+    "proposedJiraUpdates",
+    "alternatives"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0"
+    },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jiraKey",
+        "rcaState",
+        "runtime",
+        "workspaceId",
+        "repoIndexId",
+        "targetCommitSha",
+        "triageCommentId",
+        "rcaCommentId",
+        "prLinks",
+        "sourceCapabilityMatrix",
+        "evidenceConfidence"
+      ],
+      "properties": {
+        "jiraKey": {
+          "type": "string",
+          "pattern": "^POLUIG-[0-9]+$"
+        },
+        "rcaState": {
+          "enum": ["Draft", "Technical", "Deployed", "Final", "Blocked"]
+        },
+        "runtime": {
+          "enum": ["nanoclaw", "vscode"]
+        },
+        "workspaceId": {
+          "type": ["string", "null"]
+        },
+        "repoIndexId": {
+          "type": ["string", "null"]
+        },
+        "targetCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{40,64}$"
+        },
+        "triageCommentId": {
+          "type": ["string", "null"]
+        },
+        "rcaCommentId": {
+          "type": ["string", "null"]
+        },
+        "prLinks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/prLink"
+          }
+        },
+        "sourceCapabilityMatrix": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requirement",
+            "symptom",
+            "triage",
+            "fix",
+            "rootCause",
+            "verification",
+            "deployment"
+          ],
+          "properties": {
+            "requirement": { "$ref": "#/$defs/capability" },
+            "symptom": { "$ref": "#/$defs/capability" },
+            "triage": { "$ref": "#/$defs/capability" },
+            "fix": { "$ref": "#/$defs/capability" },
+            "rootCause": { "$ref": "#/$defs/capability" },
+            "verification": { "$ref": "#/$defs/capability" },
+            "deployment": { "$ref": "#/$defs/capability" }
+          }
+        },
+        "evidenceConfidence": {
+          "enum": ["High", "Medium", "Low"]
+        }
+      }
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceUrl",
+        "summary",
+        "status",
+        "priority",
+        "severity",
+        "bugGrade",
+        "missArea",
+        "rootCauseType",
+        "softwareComponent",
+        "fixVersion",
+        "linkedIssueKeys",
+        "customerVisible",
+        "sensitiveAreas",
+        "suspectedPiiOrSecrets",
+        "existingApprovedRca",
+        "prMapping",
+        "ownership"
+      ],
+      "properties": {
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "type": ["string", "null"]
+        },
+        "priority": {
+          "type": ["string", "null"]
+        },
+        "severity": {
+          "type": ["string", "null"]
+        },
+        "bugGrade": {
+          "type": ["string", "null"]
+        },
+        "missArea": {
+          "type": ["string", "null"]
+        },
+        "rootCauseType": {
+          "type": ["string", "null"]
+        },
+        "softwareComponent": {
+          "type": ["string", "null"]
+        },
+        "fixVersion": {
+          "type": ["string", "null"]
+        },
+        "linkedIssueKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^POLUIG-[0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "customerVisible": {
+          "type": ["boolean", "null"]
+        },
+        "sensitiveAreas": {
+          "type": "array",
+          "items": {
+            "enum": ["auth", "crypto", "PII", "access_control", "secrets", "licensing", "entitlement"]
+          },
+          "uniqueItems": true
+        },
+        "suspectedPiiOrSecrets": {
+          "type": "boolean"
+        },
+        "existingApprovedRca": {
+          "type": "boolean"
+        },
+        "prMapping": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "jiraBugKeys", "projectCorrect", "reviewerConfirmed"],
+          "properties": {
+            "status": {
+              "enum": ["unambiguous", "ambiguous", "wrong_project", "unavailable"]
+            },
+            "jiraBugKeys": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "pattern": "^POLUIG-[0-9]+$"
+              },
+              "uniqueItems": true
+            },
+            "projectCorrect": {
+              "type": ["boolean", "null"]
+            },
+            "reviewerConfirmed": {
+              "type": "boolean"
+            }
+          }
+        },
+        "ownership": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["status", "ownerTicketKey"],
+          "properties": {
+            "status": {
+              "enum": ["ui", "out_of_scope", "unknown"]
+            },
+            "ownerTicketKey": {
+              "type": ["string", "null"]
+            }
+          }
+        }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "commentId",
+        "summary",
+        "suspectedComponent",
+        "confidence",
+        "suspectedRootCause",
+        "suggestedOwner",
+        "result",
+        "resultExplanation",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "commentId": { "type": ["string", "null"] },
+        "summary": { "type": ["string", "null"] },
+        "suspectedComponent": { "type": ["string", "null"] },
+        "confidence": { "type": ["string", "null"] },
+        "suspectedRootCause": { "type": ["string", "null"] },
+        "suggestedOwner": { "type": ["string", "null"] },
+        "result": {
+          "enum": ["Confirmed", "Partially confirmed", "Refuted", "Not enough evidence"]
+        },
+        "resultExplanation": { "type": ["string", "null"] },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "requirement": {
+      "$ref": "#/$defs/assertion"
+    },
+    "whatBroke": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["description", "impact", "evidenceRefs"],
+      "properties": {
+        "description": { "type": ["string", "null"] },
+        "impact": {
+          "enum": ["None", "Low", "Medium", "High", "Critical", "Unknown"]
+        },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "rootCause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["category", "secondaryCategories", "confidence", "description", "evidenceRefs"],
+      "properties": {
+        "category": {
+          "enum": ["Code", "Requirement", "Design", "Testing", "Process", "Environment", "Data", "Config", null]
+        },
+        "secondaryCategories": {
+          "type": "array",
+          "items": {
+            "enum": ["Code", "Requirement", "Design", "Testing", "Process", "Environment", "Data", "Config"]
+          },
+          "uniqueItems": true
+        },
+        "confidence": {
+          "enum": ["Confirmed", "Probable", "Inconclusive"]
+        },
+        "description": { "type": ["string", "null"] },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "whatWeMissed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["area", "description", "evidenceRefs"],
+        "properties": {
+          "area": {
+            "enum": ["Development", "Review", "Requirement", "Testing", "Process", "Not available"]
+          },
+          "description": { "type": "string", "minLength": 1 },
+          "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+        }
+      }
+    },
+    "fix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "prLinks", "changedFiles", "tests", "evidenceRefs"],
+      "properties": {
+        "summary": { "type": ["string", "null"] },
+        "prLinks": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/prLink" }
+        },
+        "changedFiles": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 }
+        },
+        "tests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/testEvidence" }
+        },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "impact": {
+      "$ref": "#/$defs/assertion"
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reproduction",
+        "tests",
+        "qaStatus",
+        "deploymentVerificationRequired",
+        "deploymentStatus",
+        "productionVerified",
+        "evidenceRefs"
+      ],
+      "properties": {
+        "reproduction": {
+          "enum": ["confirmed", "failed", "not_available", "not_applicable"]
+        },
+        "tests": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/testEvidence" }
+        },
+        "qaStatus": {
+          "enum": ["passed", "failed", "pending", "not_available", "not_applicable"]
+        },
+        "deploymentVerificationRequired": { "type": ["boolean", "null"] },
+        "deploymentStatus": {
+          "enum": ["deployed", "not_deployed", "unknown", "not_applicable"]
+        },
+        "productionVerified": { "type": ["boolean", "null"] },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "statusDetails": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["storyPoints", "startedAt", "developmentDoneAt", "deployedAt", "closedAt", "evidenceRefs"],
+      "properties": {
+        "storyPoints": { "type": ["string", "null"] },
+        "startedAt": { "type": ["string", "null"] },
+        "developmentDoneAt": { "type": ["string", "null"] },
+        "deployedAt": { "type": ["string", "null"] },
+        "closedAt": { "type": ["string", "null"] },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "followUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prevention", "followUpTicketKeys", "noFollowUpReason"],
+      "properties": {
+        "prevention": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/assertion" }
+        },
+        "followUpTicketKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^POLUIG-[0-9]+$"
+          },
+          "uniqueItems": true
+        },
+        "noFollowUpReason": { "type": ["string", "null"] }
+      }
+    },
+    "proposedJiraUpdates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["missArea", "rootCauseType", "softwareComponent", "labels"],
+      "properties": {
+        "missArea": { "type": ["string", "null"] },
+        "rootCauseType": { "type": ["string", "null"] },
+        "softwareComponent": { "type": ["string", "null"] },
+        "labels": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "alternatives": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["description", "benefit", "tradeoff", "whyNotChosen", "followUpTicketKey"],
+        "properties": {
+          "description": { "type": "string", "minLength": 1 },
+          "benefit": { "type": "string", "minLength": 1 },
+          "tradeoff": { "type": "string", "minLength": 1 },
+          "whyNotChosen": { "type": "string", "minLength": 1 },
+          "followUpTicketKey": { "type": ["string", "null"] }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "evidenceRefs"],
+      "properties": {
+        "text": { "type": ["string", "null"] },
+        "evidenceRefs": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "evidenceRefs": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "primarySource", "fallbackSource", "references"],
+      "properties": {
+        "status": {
+          "enum": ["Available", "Partially available", "Not available", "Not applicable"]
+        },
+        "primarySource": { "type": ["string", "null"] },
+        "fallbackSource": { "type": ["string", "null"] },
+        "references": { "$ref": "#/$defs/evidenceRefs" }
+      }
+    },
+    "prLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["url", "repository", "role", "mergeCommitSha"],
+      "properties": {
+        "url": { "type": "string", "minLength": 1 },
+        "repository": { "type": "string", "minLength": 1 },
+        "role": { "enum": ["primary", "related"] },
+        "mergeCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{40,64}$"
+        }
+      }
+    },
+    "testEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status", "sourceUrl"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "status": { "type": "string", "minLength": 1 },
+        "sourceUrl": { "type": "string", "minLength": 1 }
+      }
+    }
+  }
+}

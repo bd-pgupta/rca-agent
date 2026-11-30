@@ -1,0 +1,142 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import test from 'node:test';
+import { evaluateRcaDraft } from '../scripts/evaluate-rca.mjs';
+import { renderRcaMarkdown } from '../scripts/render-rca.mjs';
+import { renderSprintReport } from '../scripts/render-sprint-report.mjs';
+
+async function readCompleteDraft() {
+  return JSON.parse(await readFile(new URL('../fixtures/rca-draft.complete.json', import.meta.url), 'utf8'));
+}
+
+test('complete draft scores the full rubric and remains approval-gated in the POC', async () => {
+  const result = evaluateRcaDraft(await readCompleteDraft());
+
+  assert.equal(result.valid, true);
+  assert.equal(result.qualityScore, 100);
+  assert.equal(result.disposition, 'phase2_eligible');
+  assert.equal(result.pocAction, 'await_explicit_human_approval');
+  assert.equal(result.lifecycleState, 'Technical');
+  assert.equal(result.reviewState, 'Draft');
+  assert.deepEqual(result.mandatoryBlockers, []);
+});
+
+test('score thresholds distinguish Phase 2 eligibility, review, and blocked drafts', async () => {
+  const draft = await readCompleteDraft();
+  draft.rootCause.confidence = 'Probable';
+  assert.equal(evaluateRcaDraft(draft).qualityScore, 90);
+  assert.equal(evaluateRcaDraft(draft).disposition, 'phase2_eligible');
+
+  draft.requirement.evidenceRefs = [];
+  assert.equal(evaluateRcaDraft(draft).qualityScore, 75);
+  assert.equal(evaluateRcaDraft(draft).disposition, 'draft_review');
+
+  draft.impact.evidenceRefs = [];
+  assert.equal(evaluateRcaDraft(draft).qualityScore, 65);
+  assert.equal(evaluateRcaDraft(draft).disposition, 'blocked');
+});
+
+test('mandatory ticket and evidence blockers override a high score', async () => {
+  const draft = await readCompleteDraft();
+  draft.ticket.priority = 'P1';
+  draft.ticket.customerVisible = true;
+  draft.ticket.sensitiveAreas = ['PII'];
+  const result = evaluateRcaDraft(draft);
+
+  assert.equal(result.qualityScore, 100);
+  assert.equal(result.disposition, 'blocked');
+  assert.equal(result.pocAction, 'do_not_post');
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('P0/P1')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('Customer-visible')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('Security-sensitive')));
+});
+
+test('ambiguous and mismatched PR-to-Bug mappings block draft approval', async () => {
+  const draft = await readCompleteDraft();
+  draft.ticket.prMapping.status = 'ambiguous';
+  draft.ticket.prMapping.jiraBugKeys = ['POLUIG-9001', 'POLUIG-9002'];
+  const result = evaluateRcaDraft(draft);
+
+  assert.equal(result.disposition, 'blocked');
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('ambiguous')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('multiple Bugs')));
+
+  draft.ticket.prMapping.status = 'unambiguous';
+  draft.ticket.prMapping.jiraBugKeys = ['POLUIG-9002'];
+  assert.ok(evaluateRcaDraft(draft).mandatoryBlockers.some((blocker) => blocker.includes('does not match')));
+
+  draft.ticket.prMapping.jiraBugKeys = ['POLUIG-9001', 'POLUIG-9002'];
+  draft.ticket.prMapping.reviewerConfirmed = true;
+  assert.equal(evaluateRcaDraft(draft).mandatoryBlockers.length, 0);
+});
+
+test('unknown priority, severity, or customer visibility blocks Phase 2 eligibility', async () => {
+  const draft = await readCompleteDraft();
+  draft.ticket.priority = null;
+  draft.ticket.severity = null;
+  draft.ticket.customerVisible = null;
+  const result = evaluateRcaDraft(draft);
+
+  assert.equal(result.disposition, 'blocked');
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('priority is unavailable')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('severity is unavailable')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('visibility is unknown')));
+});
+
+test('sensitive strings and missing NanoClaw workspace/index identifiers block review', async () => {
+  const draft = await readCompleteDraft();
+  draft.rootCause.description = 'Observed for customer@example.com';
+  assert.ok(evaluateRcaDraft(draft).mandatoryBlockers.some((blocker) => blocker.includes('PII or secrets')));
+
+  draft.rootCause.description = 'Absent optional input was treated as a replacement value.';
+  draft.metadata.runtime = 'nanoclaw';
+  draft.metadata.workspaceId = null;
+  assert.ok(evaluateRcaDraft(draft).mandatoryBlockers.some((blocker) => blocker.includes('workspace_id')));
+});
+
+test('rejects abbreviated commit identifiers instead of treating them as exact evidence', async () => {
+  const draft = await readCompleteDraft();
+  draft.metadata.targetCommitSha = 'abcdef0';
+  draft.metadata.prLinks[0].mergeCommitSha = 'abcdef0';
+
+  const result = evaluateRcaDraft(draft);
+  assert.equal(result.valid, false);
+  assert.ok(result.errors.some((error) => error.includes('must match pattern')));
+});
+
+test('inconclusive root cause, existing approved RCA, and out-of-scope ownership block posting', async () => {
+  const draft = await readCompleteDraft();
+  draft.rootCause.confidence = 'Inconclusive';
+  draft.ticket.existingApprovedRca = true;
+  draft.ticket.ownership.status = 'out_of_scope';
+  const result = evaluateRcaDraft(draft);
+
+  assert.equal(result.disposition, 'blocked');
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('inconclusive')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('approved RCA')));
+  assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('owner ticket')));
+});
+
+test('renderer keeps missing deployment/closure evidence explicit and excludes operator-only review data', async () => {
+  const draft = await readCompleteDraft();
+  const markdown = renderRcaMarkdown(draft);
+
+  assert.match(markdown, /Not available in source/);
+  assert.match(markdown, /RCA lifecycle:\*\* Technical/);
+  assert.doesNotMatch(markdown, /Quality score|Mandatory blockers|not applied/);
+  assert.doesNotMatch(markdown, /Miss Area: Testing Miss/);
+});
+
+test('sprint report is a draft with deterministic aggregates and no write operations', async () => {
+  const draft = await readCompleteDraft();
+  const markdown = renderSprintReport({ sprint: '2026-Sprint-04', items: [draft] }, '2026-02-01T00:00:00.000Z');
+
+  assert.match(markdown, /Draft Sprint RCA Report/);
+  assert.match(markdown, /Bugs analyzed: 1/);
+  assert.match(markdown, /Code: 1/);
+  assert.match(markdown, /POLUIG-9001/);
+  assert.match(markdown, /Testing Miss/);
+  assert.match(markdown, /Example component/);
+  assert.match(markdown, /no Jira comments, fields, labels, tickets, or status transitions were applied/);
+  assert.throws(() => renderSprintReport({ sprint: 'bad', items: [{}] }), /Invalid RCA drafts/);
+});

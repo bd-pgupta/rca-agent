@@ -1,0 +1,16 @@
+{
+  "name": "rca-agent-poc",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "validate:evidence": "node scripts/validate-evidence.mjs",
+    "validate:rca": "node scripts/evaluate-rca.mjs",
+    "render:rca": "node scripts/render-rca.mjs",
+    "render:report": "node scripts/render-sprint-report.mjs"
+  },
+  "devDependencies": {
+    "ajv": "8.20.0"
+  }
+}

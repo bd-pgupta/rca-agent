@@ -1,0 +1,357 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nanoclaw.local/rca/evidence-bundle.schema.json",
+  "title": "RCA evidence bundle",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "request",
+    "ticket",
+    "pullRequest",
+    "codeEvidence",
+    "evidenceMap"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.1"
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jiraKey",
+        "repository",
+        "suppliedPullRequestUrl",
+        "requestedTargetSha"
+      ],
+      "properties": {
+        "jiraKey": {
+          "type": "string",
+          "pattern": "^POLUIG-[0-9]+$"
+        },
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "suppliedPullRequestUrl": {
+          "type": ["string", "null"]
+        },
+        "requestedTargetSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{40,64}$"
+        }
+      }
+    },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "key", "url", "summary", "status", "fields", "comments", "triage"],
+      "properties": {
+        "availability": {
+          "enum": ["available", "partially_available", "not_available"]
+        },
+        "key": {
+          "type": "string",
+          "pattern": "^POLUIG-[0-9]+$"
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "status": {
+          "type": ["string", "null"]
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/field"
+          }
+        },
+        "comments": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/comment"
+          }
+        },
+        "triage": {
+          "$ref": "#/$defs/triage"
+        }
+      }
+    },
+    "pullRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["resolution", "candidates", "selected", "related", "association"],
+      "properties": {
+        "resolution": {
+          "enum": ["resolved", "not_found", "ambiguous", "unavailable"]
+        },
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pullRequestCandidate"
+          }
+        },
+        "selected": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/pullRequestCandidate"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "related": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relatedPullRequest"
+          }
+        },
+        "association": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["basis", "evidenceUrl", "note"],
+          "properties": {
+            "basis": {
+              "enum": [
+                "jira_link",
+                "key_match",
+                "explicit_user_input",
+                "manual_confirmation",
+                "unknown"
+              ]
+            },
+            "evidenceUrl": {
+              "type": ["string", "null"]
+            },
+            "note": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "codeEvidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targets"],
+      "properties": {
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/codeTarget"
+          }
+        }
+      }
+    },
+    "evidenceMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "requirement",
+        "symptom",
+        "triage",
+        "rootCause",
+        "fix",
+        "verification"
+      ],
+      "properties": {
+        "requirement": {
+          "$ref": "#/$defs/evidence"
+        },
+        "symptom": {
+          "$ref": "#/$defs/evidence"
+        },
+        "triage": {
+          "$ref": "#/$defs/evidence"
+        },
+        "rootCause": {
+          "$ref": "#/$defs/evidence"
+        },
+        "fix": {
+          "$ref": "#/$defs/evidence"
+        },
+        "verification": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    }
+  },
+  "$defs": {
+    "field": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "value", "sourceUrl"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "value": {
+          "type": ["string", "null"]
+        },
+        "sourceUrl": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "comment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "sourceUrl"],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "triage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "summary", "sourceUrl"],
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "sourceUrl": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "pullRequestCandidate": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "url", "title", "number", "merged", "mergeCommitSha"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "url": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string"
+        },
+        "number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "merged": {
+          "type": ["boolean", "null"]
+        },
+        "mergeCommitSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{40,64}$"
+        }
+      }
+    },
+    "relatedPullRequest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pullRequest", "relationshipEvidenceUrl", "relationshipNote"],
+      "properties": {
+        "pullRequest": {
+          "$ref": "#/$defs/pullRequestCandidate"
+        },
+        "relationshipEvidenceUrl": {
+          "type": "string",
+          "minLength": 1
+        },
+        "relationshipNote": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "codeTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["repository", "targetSha", "changedFiles", "diffSummary", "checks"],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1
+        },
+        "targetSha": {
+          "type": ["string", "null"],
+          "pattern": "^[a-fA-F0-9]{40,64}$"
+        },
+        "changedFiles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "diffSummary": {
+          "type": ["string", "null"]
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "status", "url"],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": ["string", "null"]
+        },
+        "url": {
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "availability": {
+      "enum": [
+        "available",
+        "partially_available",
+        "not_available",
+        "not_applicable"
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["availability", "summary", "references"],
+      "properties": {
+        "availability": {
+          "$ref": "#/$defs/availability"
+        },
+        "summary": {
+          "type": ["string", "null"]
+        },
+        "references": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    }
+  }
+}

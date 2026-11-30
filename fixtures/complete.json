@@ -1,0 +1,110 @@
+{
+  "schemaVersion": "0.1",
+  "request": {
+    "jiraKey": "POLUIG-1001",
+    "repository": "example/polaris",
+    "suppliedPullRequestUrl": null,
+    "requestedTargetSha": null
+  },
+  "ticket": {
+    "availability": "available",
+    "key": "POLUIG-1001",
+    "url": "https://jira.example/browse/POLUIG-1001",
+    "summary": "Synthetic resolved issue",
+    "status": "Done",
+    "fields": [
+      {
+        "name": "Priority",
+        "value": "P3",
+        "sourceUrl": "https://jira.example/browse/POLUIG-1001"
+      }
+    ],
+    "comments": [
+      {
+        "text": "Synthetic existing triage reference.",
+        "sourceUrl": "https://jira.example/browse/POLUIG-1001?focusedCommentId=1"
+      }
+    ],
+    "triage": {
+      "availability": "available",
+      "summary": "Synthetic triage summary.",
+      "sourceUrl": "https://jira.example/browse/POLUIG-1001?focusedCommentId=1"
+    }
+  },
+  "pullRequest": {
+    "resolution": "resolved",
+    "candidates": [
+      {
+        "repository": "example/polaris",
+        "url": "https://github.com/example/polaris/pull/42",
+        "title": "POLUIG-1001: synthetic fix",
+        "number": 42,
+        "merged": true,
+        "mergeCommitSha": "0123456789abcdef0123456789abcdef01234567"
+      }
+    ],
+    "selected": {
+      "repository": "example/polaris",
+      "url": "https://github.com/example/polaris/pull/42",
+      "title": "POLUIG-1001: synthetic fix",
+      "number": 42,
+      "merged": true,
+      "mergeCommitSha": "0123456789abcdef0123456789abcdef01234567"
+    },
+    "related": [],
+    "association": {
+      "basis": "key_match",
+      "evidenceUrl": "https://github.com/example/polaris/pull/42",
+      "note": "Synthetic issue key in PR title."
+    }
+  },
+  "codeEvidence": {
+    "targets": [
+      {
+        "repository": "example/polaris",
+        "targetSha": "0123456789abcdef0123456789abcdef01234567",
+        "changedFiles": ["src/example.ts"],
+        "diffSummary": "Synthetic summary of the merged change.",
+        "checks": [
+          {
+            "name": "unit tests",
+            "status": "passed",
+            "url": "https://github.com/example/polaris/actions/runs/42"
+          }
+        ]
+      }
+    ]
+  },
+  "evidenceMap": {
+    "requirement": {
+      "availability": "partially_available",
+      "summary": "Synthetic requirement evidence.",
+      "references": ["https://jira.example/browse/POLUIG-1001"]
+    },
+    "symptom": {
+      "availability": "available",
+      "summary": "Synthetic symptom evidence.",
+      "references": ["https://jira.example/browse/POLUIG-1001"]
+    },
+    "triage": {
+      "availability": "available",
+      "summary": "Existing triage was retrieved.",
+      "references": ["https://jira.example/browse/POLUIG-1001?focusedCommentId=1"]
+    },
+    "rootCause": {
+      "availability": "partially_available",
+      "summary": "Source material collected; no root cause concluded.",
+      "references": ["https://github.com/example/polaris/pull/42"]
+    },
+    "fix": {
+      "availability": "available",
+      "summary": "Merged change identified.",
+      "references": ["https://github.com/example/polaris/pull/42"]
+    },
+    "verification": {
+      "availability": "available",
+      "summary": "Synthetic check result collected.",
+      "references": ["https://github.com/example/polaris/actions/runs/42"]
+    }
+  }
+}

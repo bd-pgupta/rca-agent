@@ -1,0 +1,99 @@
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { evaluateRcaDraft } from './evaluate-rca.mjs';
+
+const unavailable = 'Not available in source';
+
+function renderEvidence(text, references) {
+  const lines = [text?.trim() || unavailable];
+  if (references.length > 0) {
+    lines.push(...references.map((reference) => `- Evidence: ${reference}`));
+  }
+  return lines.join('\n');
+}
+
+function renderDate(value) {
+  return value || unavailable;
+}
+
+export function renderRcaMarkdown(draft) {
+  const title = `### Automated RCA Analysis — ${draft.metadata.jiraKey}`;
+  const pr = draft.metadata.prLinks.find((link) => link.role === 'primary');
+  const generated = new Date().toISOString();
+  const missed = draft.whatWeMissed.length > 0
+    ? draft.whatWeMissed.map((item, index) => [
+      `${index + 1}. ${item.area}: ${item.description}`,
+      ...item.evidenceRefs.map((reference) => `   - Evidence: ${reference}`),
+    ].join('\n')).join('\n')
+    : unavailable;
+  const tests = draft.verification.tests.length > 0
+    ? draft.verification.tests.map((item) => `- ${item.name}: ${item.status} (${item.sourceUrl})`).join('\n')
+    : unavailable;
+  const statusSummary = [
+    `Story points: ${draft.statusDetails.storyPoints || unavailable}`,
+    `Started: ${renderDate(draft.statusDetails.startedAt)}`,
+    `Development done: ${renderDate(draft.statusDetails.developmentDoneAt)}`,
+    `Deployed: ${renderDate(draft.statusDetails.deployedAt)}`,
+    `Closed: ${renderDate(draft.statusDetails.closedAt)}`,
+  ].join(' · ');
+  const prevention = draft.followUp.prevention.length > 0
+    ? draft.followUp.prevention.map((item) => `- ${item.text}`).join('\n')
+    : draft.followUp.noFollowUpReason || unavailable;
+  const alternatives = draft.alternatives.length > 0
+    ? draft.alternatives.map((item) =>
+      `- ${item.description} — Benefit: ${item.benefit}; tradeoff: ${item.tradeoff}; not chosen because: ${item.whyNotChosen}`,
+    ).join('\n')
+    : 'No materially different alternative supported by the evidence.';
+
+  return [
+    title,
+    `**Generated:** ${generated} · **PR:** ${pr?.url || unavailable} · **Commit:** ${pr?.mergeCommitSha || unavailable} · **RCA lifecycle:** ${draft.metadata.rcaState} · **Review status:** Draft`,
+    `**Bug:** ${draft.ticket.summary || unavailable} · **Status:** ${draft.ticket.status || unavailable} · **Priority:** ${draft.ticket.priority || unavailable} · **Severity:** ${draft.ticket.severity || unavailable}\nSource: ${draft.ticket.sourceUrl}`,
+    `**Triage input:** ${renderEvidence(draft.triage.summary, draft.triage.evidenceRefs)}`,
+    `**Triage result:** ${draft.triage.result} — ${draft.triage.resultExplanation || unavailable}`,
+    `**Bug requirement / expected behaviour:** ${renderEvidence(draft.requirement.text, draft.requirement.evidenceRefs)}`,
+    `**What broke:** ${renderEvidence(draft.whatBroke.description, draft.whatBroke.evidenceRefs)}`,
+    `**Root cause category:** ${draft.rootCause.category || unavailable} · **Confidence:** ${draft.rootCause.confidence}`,
+    `**Root cause:** ${renderEvidence(draft.rootCause.description, draft.rootCause.evidenceRefs)}`,
+    `**What we missed:**\n${missed}`,
+    `**Fix / PR solution:** ${renderEvidence(draft.fix.summary, draft.fix.evidenceRefs)}\nChanged files: ${draft.fix.changedFiles.join(', ') || unavailable}`,
+    `**Impact / risk after fix:** ${renderEvidence(draft.impact.text, draft.impact.evidenceRefs)}`,
+    `**Verification:**\n- Reproduced: ${draft.verification.reproduction}\n- Tests:\n${tests}\n- QA: ${draft.verification.qaStatus}\n- Deployment: ${draft.verification.deploymentStatus}\n- Production verified: ${draft.verification.productionVerified === null ? unavailable : draft.verification.productionVerified ? 'Yes' : 'No'}`,
+    `**Jira status details:** ${renderEvidence(statusSummary, draft.statusDetails.evidenceRefs)}`,
+    `**Follow-up / prevention:**\n${prevention}`,
+    `**Alternative approaches:**\n${alternatives}`,
+    '_Automated RCA draft. Evidence and gaps are recorded above._',
+  ].join('\n\n');
+}
+
+async function main() {
+  const inputPath = process.argv[2];
+  if (!inputPath) {
+    console.error('Usage: npm run render:rca -- <rca-draft.json>');
+    process.exitCode = 2;
+    return;
+  }
+
+  let draft;
+  try {
+    draft = JSON.parse(await readFile(inputPath, 'utf8'));
+  } catch (error) {
+    console.error(`Could not read RCA draft JSON: ${error.message}`);
+    process.exitCode = 2;
+    return;
+  }
+
+  const evaluation = evaluateRcaDraft(draft);
+  if (!evaluation.valid) {
+    console.error('RCA draft is invalid:');
+    for (const error of evaluation.errors) console.error(`- ${error}`);
+    process.exitCode = 1;
+    return;
+  }
+
+  console.log(renderRcaMarkdown(draft));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await main();
+}

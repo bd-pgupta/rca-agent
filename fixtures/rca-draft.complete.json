@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1.0",
+  "metadata": {
+    "jiraKey": "POLUIG-9001",
+    "rcaState": "Technical",
+    "runtime": "vscode",
+    "workspaceId": "synthetic-workspace",
+    "repoIndexId": "synthetic-index",
+    "targetCommitSha": "abcdef0123456789abcdef0123456789abcdef01",
+    "triageCommentId": "synthetic-triage-comment",
+    "rcaCommentId": null,
+    "prLinks": [
+      {
+        "url": "https://github.com/example/polaris/pull/42",
+        "repository": "example/polaris",
+        "role": "primary",
+        "mergeCommitSha": "abcdef0123456789abcdef0123456789abcdef01"
+      }
+    ],
+    "sourceCapabilityMatrix": {
+      "requirement": {
+        "status": "Available",
+        "primarySource": "Jira acceptance criteria",
+        "fallbackSource": "Linked specification",
+        "references": ["https://jira.example/browse/POLUIG-9001"]
+      },
+      "symptom": {
+        "status": "Available",
+        "primarySource": "Jira reproduction notes",
+        "fallbackSource": "PR regression test",
+        "references": ["https://jira.example/browse/POLUIG-9001"]
+      },
+      "triage": {
+        "status": "Available",
+        "primarySource": "NanoClaw triage comment",
+        "fallbackSource": null,
+        "references": ["https://jira.example/browse/POLUIG-9001?focusedCommentId=1"]
+      },
+      "fix": {
+        "status": "Available",
+        "primarySource": "Merged pull request",
+        "fallbackSource": null,
+        "references": ["https://github.com/example/polaris/pull/42"]
+      },
+      "rootCause": {
+        "status": "Available",
+        "primarySource": "Merged diff and test",
+        "fallbackSource": "Triage code reference",
+        "references": ["https://github.com/example/polaris/pull/42"]
+      },
+      "verification": {
+        "status": "Available",
+        "primarySource": "CI checks",
+        "fallbackSource": "QA verification",
+        "references": ["https://github.com/example/polaris/actions/runs/42"]
+      },
+      "deployment": {
+        "status": "Not available",
+        "primarySource": "Deployment event",
+        "fallbackSource": "Jira fix version",
+        "references": []
+      }
+    },
+    "evidenceConfidence": "High"
+  },
+  "ticket": {
+    "sourceUrl": "https://jira.example/browse/POLUIG-9001",
+    "summary": "Optional input incorrectly clears existing value",
+    "status": "Closed",
+    "priority": "P3",
+    "severity": "Medium",
+    "bugGrade": "B",
+    "missArea": "Testing Miss",
+    "rootCauseType": "Human Cause",
+    "softwareComponent": "Example component",
+    "fixVersion": "2026.1",
+    "linkedIssueKeys": [],
+    "customerVisible": false,
+    "sensitiveAreas": [],
+    "suspectedPiiOrSecrets": false,
+    "existingApprovedRca": false,
+    "prMapping": {
+      "status": "unambiguous",
+      "jiraBugKeys": ["POLUIG-9001"],
+      "projectCorrect": true,
+      "reviewerConfirmed": false
+    },
+    "ownership": {
+      "status": "ui",
+      "ownerTicketKey": null
+    }
+  },
+  "triage": {
+    "commentId": "synthetic-triage-comment",
+    "summary": "Triage suspected missing null handling.",
+    "suspectedComponent": "Example component",
+    "confidence": "Medium",
+    "suspectedRootCause": "Null input was not handled.",
+    "suggestedOwner": "UI team",
+    "result": "Confirmed",
+    "resultExplanation": "The merged diff handles the same null input path.",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9001?focusedCommentId=1"]
+  },
+  "requirement": {
+    "text": "The component must preserve the previous value when the optional input is absent.",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9001"]
+  },
+  "whatBroke": {
+    "description": "An absent optional input cleared the value in the component.",
+    "impact": "Medium",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9001"]
+  },
+  "rootCause": {
+    "category": "Code",
+    "secondaryCategories": [],
+    "confidence": "Confirmed",
+    "description": "The component treated an absent input as a replacement value.",
+    "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
+  },
+  "whatWeMissed": [
+    {
+      "area": "Testing",
+      "description": "The regression suite did not cover an absent optional input.",
+      "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
+    }
+  ],
+  "fix": {
+    "summary": "Preserve the existing value when the optional input is absent.",
+    "prLinks": [
+      {
+        "url": "https://github.com/example/polaris/pull/42",
+        "repository": "example/polaris",
+        "role": "primary",
+        "mergeCommitSha": "abcdef0123456789abcdef0123456789abcdef01"
+      }
+    ],
+    "changedFiles": ["src/example.ts"],
+    "tests": [
+      {
+        "name": "optional input regression",
+        "status": "passed",
+        "sourceUrl": "https://github.com/example/polaris/actions/runs/42"
+      }
+    ],
+    "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
+  },
+  "impact": {
+    "text": "The affected component displayed an incorrect value for the affected workflow.",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9001"]
+  },
+  "verification": {
+    "reproduction": "confirmed",
+    "tests": [
+      {
+        "name": "optional input regression",
+        "status": "passed",
+        "sourceUrl": "https://github.com/example/polaris/actions/runs/42"
+      }
+    ],
+    "qaStatus": "not_available",
+    "deploymentVerificationRequired": true,
+    "deploymentStatus": "unknown",
+    "productionVerified": null,
+    "evidenceRefs": ["https://github.com/example/polaris/actions/runs/42"]
+  },
+  "statusDetails": {
+    "storyPoints": "3",
+    "startedAt": "2026-01-02T10:00:00Z",
+    "developmentDoneAt": "2026-01-05T16:30:00Z",
+    "deployedAt": null,
+    "closedAt": null,
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9001"]
+  },
+  "followUp": {
+    "prevention": [
+      {
+        "text": "Add the absent-input case to the component test matrix.",
+        "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
+      }
+    ],
+    "followUpTicketKeys": [],
+    "noFollowUpReason": null
+  },
+  "proposedJiraUpdates": {
+    "missArea": "Testing Miss",
+    "rootCauseType": "Human Cause",
+    "softwareComponent": "Example component",
+    "labels": ["rca-draft"]
+  },
+  "alternatives": []
+}
