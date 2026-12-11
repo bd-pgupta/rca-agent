@@ -114,7 +114,9 @@ The ambiguous evidence fixture is structurally valid but blocked. RCA
 validation reports the fixed rubric, mandatory blockers, disposition, and POC
 action. `phase2_eligible` is not approval to post. Every write remains
 human-approval-gated, and the score/blockers output is separate from the exact
-comment body rendered by `render:rca`.
+comment body rendered by `render:rca`. The comment includes related PRs with
+their merge commits and the verification references recorded in the draft.
+Reviewers must check that each reference supports the corresponding claim.
 
 To render a sprint summary, provide a JSON object with a `sprint` string and an
 `items` array of RCA draft objects:

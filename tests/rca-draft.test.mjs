@@ -234,6 +234,34 @@ test('renderer keeps missing deployment/closure evidence explicit and excludes o
   assert.doesNotMatch(markdown, /Miss Area: Testing Miss/);
 });
 
+test('renders verification references without implying unavailable references exist', async () => {
+  const draft = await readCompleteDraft();
+  draft.verification.evidenceRefs = ['https://jira.example/qa/1', 'https://jira.example/deployment/1'];
+  let markdown = renderRcaMarkdown(draft);
+
+  assert.match(markdown, /Verification references:\n  - https:\/\/jira\.example\/qa\/1\n  - https:\/\/jira\.example\/deployment\/1/);
+  draft.verification.evidenceRefs = [];
+  markdown = renderRcaMarkdown(draft);
+  assert.match(markdown, /Verification references:\n  - Not available in source/);
+  assert.match(markdown, /optional input regression: passed \(https:\/\/github\.com\/example\/polaris\/actions\/runs\/42\)/);
+});
+
+test('renders coordinated related PRs with their own repositories and merge commits', async () => {
+  const draft = await readCompleteDraft();
+  draft.metadata.prLinks.push({
+    url: 'https://github.com/example/composition/pull/43',
+    repository: 'example/composition',
+    role: 'related',
+    mergeCommitSha: '0123456789abcdef0123456789abcdef01234567',
+  });
+  assert.equal(evaluateRcaDraft(draft).valid, true);
+  assert.match(renderRcaMarkdown(draft), /Related PRs:\n- example\/composition: https:\/\/github\.com\/example\/composition\/pull\/43 · Commit: 0123456789abcdef0123456789abcdef01234567/);
+
+  draft.metadata.prLinks[1].mergeCommitSha = null;
+  assert.match(renderRcaMarkdown(draft), /example\/composition: https:\/\/github\.com\/example\/composition\/pull\/43 · Commit: Not available in source/);
+  assert.ok(evaluateRcaDraft(draft).mandatoryBlockers.some((blocker) => blocker.includes('associated PRs')));
+});
+
 test('sprint report is a draft with deterministic aggregates and no write operations', async () => {
   const draft = await readCompleteDraft();
   const markdown = renderSprintReport({ sprint: '2026-Sprint-04', items: [draft] }, '2026-02-01T00:00:00.000Z');

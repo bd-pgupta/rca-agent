@@ -24,6 +24,10 @@ function renderFinding(finding, nested = false) {
 export function renderRcaMarkdown(draft) {
   const title = `### Automated RCA Analysis — ${draft.metadata.jiraKey}`;
   const pr = draft.metadata.prLinks.find((link) => link.role === 'primary');
+  const relatedPrs = draft.metadata.prLinks
+    .filter((link) => link.role === 'related')
+    .map((link) => `- ${link.repository}: ${link.url} · Commit: ${link.mergeCommitSha || unavailable}`)
+    .join('\n');
   const generated = new Date().toISOString();
   const investigationLabels = {
     missingRequirement: 'Missing requirement',
@@ -42,6 +46,9 @@ export function renderRcaMarkdown(draft) {
   const tests = draft.verification.tests.length > 0
     ? draft.verification.tests.map((item) => `- ${item.name}: ${item.status} (${item.sourceUrl})`).join('\n')
     : unavailable;
+  const verificationRefs = draft.verification.evidenceRefs.length > 0
+    ? draft.verification.evidenceRefs.map((reference) => `  - ${reference}`).join('\n')
+    : `  - ${unavailable}`;
   const statusSummary = [
     `Story points: ${draft.statusDetails.storyPoints || unavailable}`,
     `Started: ${renderDate(draft.statusDetails.startedAt)}`,
@@ -83,9 +90,9 @@ export function renderRcaMarkdown(draft) {
     `**Investigation:**\n${investigation}`,
     `**Contributing factors:**\n${contributingFactors}`,
     `**Detection gaps:**\n${detectionGaps}`,
-    `**Fix / PR solution:** ${renderEvidence(draft.fix.summary, draft.fix.evidenceRefs)}\nChanged files: ${draft.fix.changedFiles.join(', ') || unavailable}`,
+    `**Fix / PR solution:** ${renderEvidence(draft.fix.summary, draft.fix.evidenceRefs)}\nChanged files: ${draft.fix.changedFiles.join(', ') || unavailable}${relatedPrs ? `\nRelated PRs:\n${relatedPrs}` : ''}`,
     `**Impact / risk after fix:** ${renderEvidence(draft.impact.text, draft.impact.evidenceRefs)}`,
-    `**Verification:**\n- Reproduced: ${draft.verification.reproduction}\n- Tests:\n${tests}\n- QA: ${draft.verification.qaStatus}\n- Deployment: ${draft.verification.deploymentStatus}\n- Production verified: ${draft.verification.productionVerified === null ? unavailable : draft.verification.productionVerified ? 'Yes' : 'No'}`,
+    `**Verification:**\n- Reproduced: ${draft.verification.reproduction}\n- Tests:\n${tests}\n- QA: ${draft.verification.qaStatus}\n- Deployment: ${draft.verification.deploymentStatus}\n- Production verified: ${draft.verification.productionVerified === null ? unavailable : draft.verification.productionVerified ? 'Yes' : 'No'}\n- Verification references:\n${verificationRefs}`,
     `**Jira status details:** ${renderEvidence(statusSummary, draft.statusDetails.evidenceRefs)}`,
     `**Follow-up / prevention:**\n${prevention}`,
     `**Regression test suggestions:**\n${regressionTests}`,
