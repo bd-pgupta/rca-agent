@@ -42,6 +42,11 @@ credentials, post content, or run unrelated commands.
    reproduction evidence at that exact version. Use deployment and QA sources
    only when available. Clearly distinguish PR-reported test results from
    observed CI results.
+   For introduction and detection gaps, inspect available pre-fix code, tests,
+   requirements, design notes, and review or history at their relevant
+   versions. Record the scope inspected and any unavailable evidence. A newly
+   added test alone does not establish that no previous test covered the case;
+   a PR diff alone does not establish an author's intent or a process failure.
 6. Build a source-capability matrix for requirement, symptom, triage, fix,
    root cause, verification, and deployment. Use `Available`, `Partially
    available`, `Not available`, or `Not applicable`. Every RCA assertion needs
@@ -56,20 +61,36 @@ credentials, post content, or run unrelated commands.
 2. Compare the triage hypothesis with post-fix evidence and select `Confirmed`,
    `Partially confirmed`, `Refuted`, or `Not enough evidence`. Preserve the
    historical triage comment unchanged.
-3. Choose the dominant category supported by evidence: `Code`, `Requirement`,
+3. Separate the technical mechanism (what failed) from the deeper root cause
+   (why it was introduced or allowed), contributing factors, and detection
+   gaps. Investigate whether a requirement was missing or misunderstood,
+   whether an incorrect technical assumption was made, whether a design or
+   implementation gap existed, and whether relevant test coverage was missing.
+   Check these questions rather than presuming any answer or blaming people.
+   Label each finding `Observed`, `Estimated`, `Unknown`, or `Not applicable`.
+   Observed and estimated findings require supporting references; estimates
+   must say they are hypotheses, not confirmed causes. Use `Unknown` when the
+   relevant evidence is missing, and limit negative coverage claims to the
+   tests and revision actually inspected. Unknown is not proof of no gap.
+   Record unknown contributing factors and detection gaps explicitly rather
+   than inventing a cause. Label prevention as `Implemented` only with evidence
+   that it happened; otherwise mark an actionable suggestion `Proposed`.
+4. Choose the dominant category supported by evidence: `Code`, `Requirement`,
    `Design`, `Testing`, `Process`, `Environment`, `Data`, or `Config`. Use
    `Design` only when the requirement, interaction model, architecture, API
    contract, or component boundary made the bug likely even if code followed
    that design. Otherwise use `Code` when implementation violated intended
    behavior. Mark root cause `Probable` or `Inconclusive` when the PR shows a
-   fix but not why the original behavior occurred.
-4. Render the Jira comment from the validated JSON only. Include: requirement;
+   fix but not why the original behavior occurred; do not promote a confirmed
+   technical mechanism into a confirmed deeper cause without evidence.
+5. Render the Jira comment from the validated JSON only. Include: requirement;
    triage input and result; what broke; root cause category and confidence;
-   what was missed; merged fix and PR/commit; impact/risk; verification; Jira
-   status dates; and prevention/follow-up. Keep the practical Bug RCA concise
+   technical cause; investigation, contributing factors and detection gaps;
+   merged fix and PR/commit; impact/risk; verification; Jira status dates; and
+   implemented or proposed prevention/follow-up. Keep the practical Bug RCA concise
    (reviewable in 3–5 minutes). Offer 2–4 materially different fix approaches
    only when useful; keep the merged fix marked as chosen.
-5. Reuse existing POLUIG fields. Propose Miss Area, Root Cause Type, component,
+6. Reuse existing POLUIG fields. Propose Miss Area, Root Cause Type, component,
    and `rca-draft` label updates in the structured output; do not invent
    custom fields. Suggest a follow-up ticket only for recurring, high-severity,
    or clearly actionable process gaps. For out-of-scope ownership, identify the
@@ -87,6 +108,12 @@ credentials, post content, or run unrelated commands.
   approved RCA, or out-of-scope ownership without an owner ticket.
 - Score 90–100 is only eligible for Phase 2 automation; 75–89 requires review;
   below 75 must not be posted or transitioned. Any blocker overrides the score.
+- The deterministic checks verify the data shape and presence of references,
+  not whether sources actually prove a claim. A reviewer must assess source
+  relevance, causal reasoning, historical coverage and confidence. The
+  `whatWeMissed` rubric awards points only for an observed or estimated
+  contributing factor or detection gap with a reference; an unknown is valid
+  but is not scored as a discovered gap.
 - During the POC, always show the JSON, rendered comment, score, and blockers
   first. Never auto-post, auto-update fields/labels, create tickets, or
   transition issues. Only after the user reviews the exact proposed changes and

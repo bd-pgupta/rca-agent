@@ -44,8 +44,8 @@ function scoreDraft(draft) {
       && draft.fix.prLinks.every((link) => hasText(link.mergeCommitSha))
       && draft.fix.changedFiles.length > 0
       && hasRefs(draft.fix.evidenceRefs) ? 15 : 0,
-    whatWeMissed: draft.whatWeMissed.length > 0
-      && draft.whatWeMissed.every((item) => hasRefs(item.evidenceRefs)) ? 10 : 0,
+    whatWeMissed: [...draft.causalAnalysis.contributingFactors, ...draft.causalAnalysis.detectionGaps]
+      .some((item) => ['Observed', 'Estimated'].includes(item.status) && hasRefs(item.evidenceRefs)) ? 10 : 0,
     verification: draft.verification.tests.length > 0
       && draft.verification.tests.every((item) => hasText(item.status) && hasText(item.sourceUrl))
       && hasRefs(draft.verification.evidenceRefs) ? 10 : 0,
@@ -128,6 +128,10 @@ export function evaluateRcaDraft(draft) {
   }
   if (draft.rootCause.confidence === 'Inconclusive') {
     blockers.push('Root cause is inconclusive');
+  }
+  if (draft.rootCause.confidence !== 'Inconclusive'
+    && (!hasText(draft.rootCause.description) || !hasRefs(draft.rootCause.evidenceRefs))) {
+    blockers.push('The stated root cause needs a description and supporting evidence');
   }
   if (ticket.ownership.status === 'out_of_scope' && !ticket.ownership.ownerTicketKey) {
     blockers.push('Out-of-scope ownership needs a linked owner ticket');

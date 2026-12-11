@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.0",
+  "schemaVersion": "1.1",
   "metadata": {
     "jiraKey": "POLUIG-9001",
     "rcaState": "Technical",
@@ -44,9 +44,9 @@
       },
       "rootCause": {
         "status": "Available",
-        "primarySource": "Merged diff and test",
-        "fallbackSource": "Triage code reference",
-        "references": ["https://github.com/example/polaris/pull/42"]
+        "primarySource": "Original implementation notes",
+        "fallbackSource": "Merged diff and test",
+        "references": ["https://jira.example/browse/POLUIG-9001?focusedCommentId=2"]
       },
       "verification": {
         "status": "Available",
@@ -114,16 +114,57 @@
     "category": "Code",
     "secondaryCategories": [],
     "confidence": "Confirmed",
-    "description": "The component treated an absent input as a replacement value.",
-    "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
+    "description": "The original implementation assumed the optional input would always be present, as recorded in the implementation notes.",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9001?focusedCommentId=2"]
   },
-  "whatWeMissed": [
-    {
-      "area": "Testing",
-      "description": "The regression suite did not cover an absent optional input.",
-      "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
-    }
-  ],
+  "causalAnalysis": {
+    "technicalCause": {
+      "status": "Observed",
+      "text": "The component treated an absent input as a replacement value.",
+      "evidenceRefs": ["https://github.com/example/polaris/pull/42/files"]
+    },
+    "investigation": {
+      "missingRequirement": {
+        "status": "Unknown",
+        "text": "Available sources do not establish whether the original requirement was missing.",
+        "evidenceRefs": []
+      },
+      "misunderstoodRequirement": {
+        "status": "Unknown",
+        "text": "Available sources do not establish whether the requirement was misunderstood.",
+        "evidenceRefs": []
+      },
+      "technicalAssumption": {
+        "status": "Observed",
+        "text": "The implementation notes state that the input was assumed to always be present.",
+        "evidenceRefs": ["https://jira.example/browse/POLUIG-9001?focusedCommentId=2"]
+      },
+      "designOrImplementation": {
+        "status": "Observed",
+        "text": "The original implementation treated an absent input as a replacement value.",
+        "evidenceRefs": ["https://github.com/example/polaris/pull/42/files"]
+      },
+      "testCoverage": {
+        "status": "Observed",
+        "text": "The inspected pre-fix component test file did not cover the absent-input scenario; other tests were not assessed.",
+        "evidenceRefs": ["https://github.com/example/polaris/blob/0123456789abcdef0123456789abcdef01234567/tests/example.test.ts"]
+      }
+    },
+    "contributingFactors": [
+      {
+        "status": "Observed",
+        "text": "The implementation assumed the optional input was always present.",
+        "evidenceRefs": ["https://jira.example/browse/POLUIG-9001?focusedCommentId=2"]
+      }
+    ],
+    "detectionGaps": [
+      {
+        "status": "Observed",
+        "text": "The inspected pre-fix component test file did not cover the absent-input scenario; other tests were not assessed.",
+        "evidenceRefs": ["https://github.com/example/polaris/blob/0123456789abcdef0123456789abcdef01234567/tests/example.test.ts"]
+      }
+    ]
+  },
   "fix": {
     "summary": "Preserve the existing value when the optional input is absent.",
     "prLinks": [
@@ -174,7 +215,8 @@
   "followUp": {
     "prevention": [
       {
-        "text": "Add the absent-input case to the component test matrix.",
+        "status": "Implemented",
+        "text": "Added an absent-input regression test.",
         "evidenceRefs": ["https://github.com/example/polaris/pull/42"]
       }
     ],

@@ -117,6 +117,58 @@ test('inconclusive root cause, existing approved RCA, and out-of-scope ownership
   assert.ok(result.mandatoryBlockers.some((blocker) => blocker.includes('owner ticket')));
 });
 
+test('requires every investigation question and evidence for observed or estimated findings', async () => {
+  const draft = await readCompleteDraft();
+  delete draft.causalAnalysis.investigation.misunderstoodRequirement;
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+
+  draft.causalAnalysis.investigation.misunderstoodRequirement = {
+    status: 'Estimated', text: 'The requirement may have been misunderstood.', evidenceRefs: [],
+  };
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+  draft.causalAnalysis.investigation.misunderstoodRequirement.evidenceRefs = ['https://jira.example/browse/POLUIG-9001'];
+  assert.equal(evaluateRcaDraft(draft).valid, true);
+});
+
+test('unknown gaps remain valid without being scored as discovered gaps', async () => {
+  const draft = await readCompleteDraft();
+  const unknown = { status: 'Unknown', text: null, evidenceRefs: [] };
+  draft.causalAnalysis.contributingFactors = [unknown];
+  draft.causalAnalysis.detectionGaps = [unknown];
+  const result = evaluateRcaDraft(draft);
+
+  assert.equal(result.valid, true);
+  assert.equal(result.rubric.whatWeMissed, 0);
+  assert.match(renderRcaMarkdown(draft), /Unknown: Not available in source/);
+});
+
+test('requires evidence for implemented prevention and a stated root cause', async () => {
+  const draft = await readCompleteDraft();
+  draft.followUp.prevention[0].evidenceRefs = [];
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+  draft.followUp.prevention[0].status = 'Proposed';
+  assert.equal(evaluateRcaDraft(draft).valid, true);
+
+  draft.rootCause.evidenceRefs = [];
+  assert.ok(evaluateRcaDraft(draft).mandatoryBlockers.some((blocker) => blocker.includes('stated root cause')));
+});
+
+test('renders technical, causal and detection findings and prevention status with evidence', async () => {
+  const draft = await readCompleteDraft();
+  draft.followUp.prevention.push({
+    status: 'Proposed', text: 'Review other optional inputs.', evidenceRefs: [],
+  });
+  const markdown = renderRcaMarkdown(draft);
+
+  assert.match(markdown, /\*\*Technical cause:\*\* Observed/);
+  assert.match(markdown, /\*\*Investigation:\*\*/);
+  assert.match(markdown, /Misunderstood requirement: Unknown/);
+  assert.match(markdown, /\*\*Contributing factors:\*\*/);
+  assert.match(markdown, /\*\*Detection gaps:\*\*/);
+  assert.match(markdown, /Implemented: Added an absent-input regression test\.\n  - Evidence: https:\/\/github\.com\/example\/polaris\/pull\/42/);
+  assert.match(markdown, /Proposed: Review other optional inputs\./);
+});
+
 test('renderer keeps missing deployment/closure evidence explicit and excludes operator-only review data', async () => {
   const draft = await readCompleteDraft();
   const markdown = renderRcaMarkdown(draft);

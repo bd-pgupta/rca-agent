@@ -5,6 +5,9 @@
   "type": "module",
   "scripts": {
     "test": "node --test",
+    "setup": "npm ci",
+    "preflight": "node scripts/preflight.mjs",
+    "doctor": "npm run preflight",
     "validate:evidence": "node scripts/validate-evidence.mjs",
     "validate:rca": "node scripts/evaluate-rca.mjs",
     "render:rca": "node scripts/render-rca.mjs",

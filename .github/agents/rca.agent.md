@@ -8,9 +8,6 @@ tools:
   - atlassian/jira_get_issue_development_info
   - atlassian/jira_get_issue_dates
   - atlassian/jira_search_fields
-  - atlassian/jira_add_comment
-  - atlassian/jira_edit_comment
-  - atlassian/jira_update_issue
   - search/codebase
   - read/readFile
   - execute/runInTerminal

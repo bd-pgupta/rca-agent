@@ -4,10 +4,10 @@ import { evaluateRcaDraft } from './evaluate-rca.mjs';
 
 const unavailable = 'Not available in source';
 
-function renderEvidence(text, references) {
+function renderEvidence(text, references, indent = '') {
   const lines = [text?.trim() || unavailable];
   if (references.length > 0) {
-    lines.push(...references.map((reference) => `- Evidence: ${reference}`));
+    lines.push(...references.map((reference) => `${indent}- Evidence: ${reference}`));
   }
   return lines.join('\n');
 }
@@ -16,16 +16,29 @@ function renderDate(value) {
   return value || unavailable;
 }
 
+function renderFinding(finding, nested = false) {
+  const text = finding.text?.trim() || (finding.status === 'Not applicable' ? 'Not applicable' : unavailable);
+  return `${finding.status}: ${renderEvidence(text, finding.evidenceRefs, nested ? '  ' : '')}`;
+}
+
 export function renderRcaMarkdown(draft) {
   const title = `### Automated RCA Analysis — ${draft.metadata.jiraKey}`;
   const pr = draft.metadata.prLinks.find((link) => link.role === 'primary');
   const generated = new Date().toISOString();
-  const missed = draft.whatWeMissed.length > 0
-    ? draft.whatWeMissed.map((item, index) => [
-      `${index + 1}. ${item.area}: ${item.description}`,
-      ...item.evidenceRefs.map((reference) => `   - Evidence: ${reference}`),
-    ].join('\n')).join('\n')
-    : unavailable;
+  const investigationLabels = {
+    missingRequirement: 'Missing requirement',
+    misunderstoodRequirement: 'Misunderstood requirement',
+    technicalAssumption: 'Technical assumption',
+    designOrImplementation: 'Design or implementation gap',
+    testCoverage: 'Test coverage',
+  };
+  const investigation = Object.entries(investigationLabels)
+    .map(([key, label]) => `- ${label}: ${renderFinding(draft.causalAnalysis.investigation[key], true)}`)
+    .join('\n');
+  const contributingFactors = draft.causalAnalysis.contributingFactors
+    .map((item) => `- ${renderFinding(item, true)}`).join('\n');
+  const detectionGaps = draft.causalAnalysis.detectionGaps
+    .map((item) => `- ${renderFinding(item, true)}`).join('\n');
   const tests = draft.verification.tests.length > 0
     ? draft.verification.tests.map((item) => `- ${item.name}: ${item.status} (${item.sourceUrl})`).join('\n')
     : unavailable;
@@ -37,7 +50,7 @@ export function renderRcaMarkdown(draft) {
     `Closed: ${renderDate(draft.statusDetails.closedAt)}`,
   ].join(' · ');
   const prevention = draft.followUp.prevention.length > 0
-    ? draft.followUp.prevention.map((item) => `- ${item.text}`).join('\n')
+    ? draft.followUp.prevention.map((item) => `- ${item.status}: ${renderEvidence(item.text, item.evidenceRefs, '  ')}`).join('\n')
     : draft.followUp.noFollowUpReason || unavailable;
   const alternatives = draft.alternatives.length > 0
     ? draft.alternatives.map((item) =>
@@ -53,9 +66,12 @@ export function renderRcaMarkdown(draft) {
     `**Triage result:** ${draft.triage.result} — ${draft.triage.resultExplanation || unavailable}`,
     `**Bug requirement / expected behaviour:** ${renderEvidence(draft.requirement.text, draft.requirement.evidenceRefs)}`,
     `**What broke:** ${renderEvidence(draft.whatBroke.description, draft.whatBroke.evidenceRefs)}`,
+    `**Technical cause:** ${renderFinding(draft.causalAnalysis.technicalCause)}`,
     `**Root cause category:** ${draft.rootCause.category || unavailable} · **Confidence:** ${draft.rootCause.confidence}`,
     `**Root cause:** ${renderEvidence(draft.rootCause.description, draft.rootCause.evidenceRefs)}`,
-    `**What we missed:**\n${missed}`,
+    `**Investigation:**\n${investigation}`,
+    `**Contributing factors:**\n${contributingFactors}`,
+    `**Detection gaps:**\n${detectionGaps}`,
     `**Fix / PR solution:** ${renderEvidence(draft.fix.summary, draft.fix.evidenceRefs)}\nChanged files: ${draft.fix.changedFiles.join(', ') || unavailable}`,
     `**Impact / risk after fix:** ${renderEvidence(draft.impact.text, draft.impact.evidenceRefs)}`,
     `**Verification:**\n- Reproduced: ${draft.verification.reproduction}\n- Tests:\n${tests}\n- QA: ${draft.verification.qaStatus}\n- Deployment: ${draft.verification.deploymentStatus}\n- Production verified: ${draft.verification.productionVerified === null ? unavailable : draft.verification.productionVerified ? 'Yes' : 'No'}`,
