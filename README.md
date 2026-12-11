@@ -17,6 +17,10 @@ renderer, and sprint-report renderer.
 - Cite the requirement, triage, fix, root cause, and verification with source
   URLs. Pin code evidence to each merged PR's exact merge commit SHA. Coordinated
   fixes across repositories are supported.
+- Treat triage reports as dated pointers and confirm linked ticket and PR
+  states independently. Capture relevant environment, release, flag,
+  configuration, and entitlement evidence at the time of the bug; current
+  settings alone do not establish historical conditions.
 - Explicitly mark missing evidence as `Not available in source`; do not infer
   behavior or claim production verification without evidence.
 - The POC never writes automatically. Every output is a draft; a person must

@@ -25,7 +25,11 @@ credentials, post content, or run unrelated commands.
    comment limit. Record source URLs and mark unavailable fields explicitly.
 2. Locate the existing NanoClaw Automated Triage Analysis. Capture its comment
    ID, suspected component, confidence, suspected cause, suggested owner,
-   escalation reason, and code references. Do not run triage again.
+   escalation reason, and code references. Do not run triage again. If a
+   historical triage report is available, use it as a dated pointer to related
+   tickets, escalations, and candidate PRs; confirm the current ticket and PR
+   state from their own sources. A report or duplicate link is not proof that
+   two bugs share a root cause.
 3. Resolve the merged PR(s). Multiple coordinated PRs across repositories may
    fix one Bug; record each repository, merge commit SHA, changed files, and
    evidence linking them. If a PR covers multiple Bug keys or the mapping is
@@ -47,6 +51,13 @@ credentials, post content, or run unrelated commands.
    versions. Record the scope inspected and any unavailable evidence. A newly
    added test alone does not establish that no previous test covered the case;
    a PR diff alone does not establish an author's intent or a process failure.
+   When relevant and available, capture the affected environment, release,
+   configuration, feature flags and targeting, and entitlement or permission
+   conditions alongside their source and observation time. Distinguish the
+   conditions at the time of the bug from current settings; do not infer past
+   flag or customer-specific states from a present-day check. Use existing
+   read-only sources or tools only when available and authorized, and avoid
+   copying sensitive targeting or customer data into drafts or fixtures.
 6. Build a source-capability matrix for requirement, symptom, triage, fix,
    root cause, verification, and deployment. Use `Available`, `Partially
    available`, `Not available`, or `Not applicable`. Every RCA assertion needs
