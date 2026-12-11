@@ -1,9 +1,9 @@
 # RCA Agent POC
 
-A standalone, draft-only RCA workflow for resolved POLUIG bugs. It can run as a
-VS Code custom agent without NanoClaw, or as a skill in the selected NanoClaw
-agent group. Both use the same schema, deterministic quality gate, Jira draft
-renderer, and sprint-report renderer.
+A standalone, draft-only workflow for POLUIG bugs: a provisional investigation
+before a confirmed merged fix, followed by a separate post-merge RCA. It can run
+as a VS Code custom agent without NanoClaw, or as a skill in the selected
+NanoClaw agent group. Both use the same workflow, schemas, and local renderers.
 
 ## Safety and scope
 
@@ -12,8 +12,9 @@ renderer, and sprint-report renderer.
 - Reuse the version-aware NanoClaw workspace/repo index or the already-open
   VS Code workspace. Do not create a duplicate checkout or code index, switch
   the user's checkout, or silently use the default branch.
-- Use the existing NanoClaw triage as historical input. The RCA is a separate,
-  evolving comment; never overwrite triage.
+- Use existing NanoClaw triage as historical input when available; never rerun
+  or overwrite triage. Missing triage does not prevent a provisional
+  investigation, but remains a blocker for the post-merge evidence gate.
 - Cite the requirement, triage, fix, root cause, and verification with source
   URLs. Pin code evidence to each merged PR's exact merge commit SHA. Coordinated
   fixes across repositories are supported.
@@ -31,6 +32,15 @@ renderer, and sprint-report renderer.
   instructions. Do not commit raw customer, personal, or confidential data.
 
 ## Causal analysis
+
+For an in-progress bug, the agent first validates and renders an investigation
+draft using `skills/rca/investigation-draft.schema.json`. A merged PR and triage
+are not required. Causes and contributing factors are hypotheses or unknown,
+prevention recommendations are proposals, and missing code, reproduction, or
+coverage evidence remains explicit. The output is always
+`investigation_only` / `do_not_post`, has no RCA score, and cannot become an
+approved RCA. When a fix is confirmed merged, prepare a separate post-merge RCA
+using fresh evidence and the existing RCA quality gate.
 
 The RCA separates the technical mechanism from why the defect was introduced
 or missed. It investigates missing or misunderstood requirements, technical
@@ -76,6 +86,12 @@ workflow rather than maintaining independent copies of review rules.
 
 ## VS Code setup
 
+For the POLUIG team, start with the local workflow: every teammate runs the
+same repository version using their own authorized Jira and GitHub access.
+There is no centrally hosted agent or shared credential in this POC. Each
+person needs access to the relevant ticket, PR, and version-pinned code; missing
+access must be recorded as an evidence limitation, not guessed.
+
 The custom agent is in `.github/agents/rca.agent.md`; the workspace MCP
 configuration is `.vscode/mcp.json`. VS Code requires the operator to provide
 `JIRA_USERNAME` and `JIRA_API_TOKEN` in the environment of the host running the
@@ -88,8 +104,27 @@ VS Code before using it.
 
 GitHub evidence can be gathered through an already-authenticated local `gh`
 CLI or an explicitly configured GitHub MCP server. If neither is available,
-record GitHub evidence as unavailable and leave the RCA blocked rather than
-guessing. This repository does not configure GitHub credentials.
+record GitHub evidence as unavailable rather than guessing; the post-merge RCA
+remains blocked. This repository does not configure GitHub credentials.
+
+Roo Code configuration is in `.roo/mcp.json` and uses Docker to run the
+organization's Atlassian MCP image. It passes `CONFLUENCE_USERNAME`,
+`CONFLUENCE_API_TOKEN`, `JIRA_USERNAME`, and `JIRA_API_TOKEN` through from the
+environment of the Roo host process; export fresh credentials before starting
+or restarting Roo. Each teammate must obtain the organization's trusted Docker
+image and verify the server connection in Roo. The server is configured in
+read-only mode with a Jira search filter for POLUIG and an explicit allowlist
+of Jira read tools and `confluence_get_page`. Roo auto-approves only the listed
+subset of those tools. The Jira search filter is not an authorization boundary:
+each user's Atlassian permissions still control access, and the workflow is
+limited to POLUIG bugs. Do not put credentials in this file, the VS Code
+configuration, the repository, chat, or fixtures.
+
+Roo Code, Zoo Code, and VS Code maintain separate MCP runtimes and
+configurations; credentials or tools in one do not automatically supply the
+others. For any assistant, follow `skills/rca/SKILL.md` and the same local
+validation commands. Compatibility with a particular extension's tool setup
+must be verified in that runtime.
 
 Run the local setup and read-only preflight before using the POC:
 
@@ -110,6 +145,8 @@ Install the pinned local dependency once with `npm ci`, then run:
 npm test
 npm run validate:evidence -- fixtures/complete.json
 npm run validate:evidence -- fixtures/blocked-ambiguous.json
+npm run validate:investigation -- fixtures/investigation-draft.json
+npm run render:investigation -- fixtures/investigation-draft.json
 npm run validate:rca -- fixtures/rca-draft.complete.json
 npm run render:rca -- fixtures/rca-draft.complete.json
 ```
@@ -121,6 +158,8 @@ human-approval-gated, and the score/blockers output is separate from the exact
 comment body rendered by `render:rca`. The comment includes related PRs with
 their merge commits and the verification references recorded in the draft.
 Reviewers must check that each reference supports the corresponding claim.
+Investigation validation also reports possible sensitive data; its CLI renderer
+refuses to render until it is removed. This heuristic does not replace review.
 
 To render a sprint summary, provide a JSON object with a `sprint` string and an
 `items` array of RCA draft objects:

@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "1.0",
+  "ticket": {
+    "jiraKey": "POLUIG-9002",
+    "sourceUrl": "https://jira.example/browse/POLUIG-9002",
+    "summary": "Optional input clears an existing value",
+    "status": "In Progress"
+  },
+  "requirement": {
+    "status": "Observed",
+    "text": "The ticket states that an absent optional input should preserve the existing value.",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9002"]
+  },
+  "symptom": {
+    "status": "Observed",
+    "text": "The ticket reports that the existing value is cleared.",
+    "evidenceRefs": ["https://jira.example/browse/POLUIG-9002"]
+  },
+  "reproduction": { "status": "Unknown", "text": null, "evidenceRefs": [] },
+  "triage": { "status": "Unknown", "text": null, "evidenceRefs": [] },
+  "environment": { "status": "Unknown", "text": null, "evidenceRefs": [] },
+  "fix": { "status": "Unknown", "text": null, "evidenceRefs": [] },
+  "codeEvidence": [],
+  "hypotheses": [
+    { "status": "Unknown", "text": "The cause has not been established.", "evidenceRefs": [] }
+  ],
+  "contributingFactors": [
+    { "status": "Unknown", "text": "Contributing factors have not been established.", "evidenceRefs": [] }
+  ],
+  "detectionGaps": [
+    { "status": "Unknown", "text": "Historical coverage has not been assessed.", "evidenceRefs": [] }
+  ],
+  "preventionRecommendations": [
+    { "status": "Unknown", "text": "Prevention recommendations require further investigation.", "evidenceRefs": [] }
+  ],
+  "regressionTestSuggestions": {
+    "status": "Proposed",
+    "explanation": null,
+    "scenarios": [
+      {
+        "title": "Preserve the existing value when input is absent",
+        "testLevel": "unknown",
+        "preconditions": "An existing value is present.",
+        "action": "Update without providing the optional input.",
+        "expectedResult": "The existing value remains unchanged.",
+        "evidenceRefs": ["https://jira.example/browse/POLUIG-9002"]
+      }
+    ]
+  },
+  "limitations": ["The affected code version and prior tests have not been inspected."],
+  "nextSteps": ["Identify the affected version and reproduce the reported behavior."]
+}

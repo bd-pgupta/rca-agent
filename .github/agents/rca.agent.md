@@ -1,6 +1,6 @@
 ---
 name: RCA Agent
-description: Prepare an evidence-backed, human-reviewed RCA draft for a POLUIG bug using Jira, the existing NanoClaw triage, merged PRs, and the target code version.
+description: Prepare a provisional investigation or post-merge RCA draft for a POLUIG bug using available, version-pinned evidence.
 tools:
   - atlassian/jira_get_issue
   - atlassian/jira_search

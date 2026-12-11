@@ -9,7 +9,7 @@ const validateSchema = ajv.compile(schema);
 const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
 const hasRefs = (value) => Array.isArray(value) && value.length > 0;
 
-function scanForSensitiveData(value) {
+export function scanForSensitiveData(value) {
   const content = JSON.stringify(value);
   const patterns = [
     /\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b/i,

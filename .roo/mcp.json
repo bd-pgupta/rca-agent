@@ -1,0 +1,35 @@
+{
+  "mcpServers": {
+    "atlassian": {
+      "command": "docker",
+      "args": [
+        "run",
+        "--rm",
+        "-i",
+        "-e",
+        "CONFLUENCE_URL=https://blackduck.atlassian.net/wiki",
+        "-e",
+        "CONFLUENCE_USERNAME",
+        "-e",
+        "CONFLUENCE_API_TOKEN",
+        "-e",
+        "JIRA_URL=https://blackduck.atlassian.net",
+        "-e",
+        "JIRA_USERNAME",
+        "-e",
+        "JIRA_API_TOKEN",
+        "mcp-atlassian-zscaler:latest",
+        "--read-only",
+        "--jira-projects-filter",
+        "POLUIG",
+        "--enabled-tools",
+        "jira_get_issue,jira_search,jira_batch_get_changelogs,jira_get_issue_development_info,jira_get_issue_dates,jira_search_fields,confluence_get_page"
+      ],
+      "disabled": false,
+      "alwaysAllow": [
+        "jira_get_issue",
+        "confluence_get_page"
+      ]
+    }
+  }
+}

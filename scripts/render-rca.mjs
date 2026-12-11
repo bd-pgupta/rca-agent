@@ -16,9 +16,20 @@ function renderDate(value) {
   return value || unavailable;
 }
 
-function renderFinding(finding, nested = false) {
+export function renderFinding(finding, nested = false) {
   const text = finding.text?.trim() || (finding.status === 'Not applicable' ? 'Not applicable' : unavailable);
   return `${finding.status}: ${renderEvidence(text, finding.evidenceRefs, nested ? '  ' : '')}`;
+}
+
+export function renderRegressionTests(suggestions) {
+  if (!suggestions) return `Unknown: ${unavailable} (legacy draft)`;
+  if (suggestions.status !== 'Proposed') return `${suggestions.status}: ${suggestions.explanation}`;
+  return [
+    ...(suggestions.explanation?.trim() ? [suggestions.explanation] : []),
+    ...suggestions.scenarios.map((scenario) =>
+      `- Proposed: ${scenario.title} (${scenario.testLevel})\n  - Preconditions: ${scenario.preconditions}\n  - Action: ${scenario.action}\n  - Expected result: ${renderEvidence(scenario.expectedResult, scenario.evidenceRefs, '    ')}`,
+    ),
+  ].join('\n');
 }
 
 export function renderRcaMarkdown(draft) {
@@ -59,17 +70,7 @@ export function renderRcaMarkdown(draft) {
   const prevention = draft.followUp.prevention.length > 0
     ? draft.followUp.prevention.map((item) => `- ${item.status}: ${renderEvidence(item.text, item.evidenceRefs, '  ')}`).join('\n')
     : draft.followUp.noFollowUpReason || unavailable;
-  const suggestions = draft.regressionTestSuggestions;
-  const regressionTests = !suggestions
-    ? `Unknown: ${unavailable} (legacy draft)`
-    : suggestions.status === 'Proposed'
-      ? [
-        ...(suggestions.explanation?.trim() ? [suggestions.explanation] : []),
-        ...suggestions.scenarios.map((scenario) =>
-          `- Proposed: ${scenario.title} (${scenario.testLevel})\n  - Preconditions: ${scenario.preconditions}\n  - Action: ${scenario.action}\n  - Expected result: ${renderEvidence(scenario.expectedResult, scenario.evidenceRefs, '    ')}`,
-        ),
-      ].join('\n')
-      : `${suggestions.status}: ${suggestions.explanation}`;
+  const regressionTests = renderRegressionTests(draft.regressionTestSuggestions);
   const alternatives = draft.alternatives.length > 0
     ? draft.alternatives.map((item) =>
       `- ${item.description} — Benefit: ${item.benefit}; tradeoff: ${item.tradeoff}; not chosen because: ${item.whyNotChosen}`,

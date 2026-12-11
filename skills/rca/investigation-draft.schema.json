@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://nanoclaw.local/rca/investigation-draft.schema.json",
+  "title": "POLUIG provisional investigation draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion", "ticket", "requirement", "symptom", "reproduction",
+    "triage", "environment", "fix", "codeEvidence", "hypotheses",
+    "contributingFactors", "detectionGaps", "preventionRecommendations",
+    "regressionTestSuggestions", "limitations", "nextSteps"
+  ],
+  "properties": {
+    "schemaVersion": { "const": "1.0" },
+    "ticket": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["jiraKey", "sourceUrl", "summary", "status"],
+      "properties": {
+        "jiraKey": { "type": "string", "pattern": "^POLUIG-[0-9]+$" },
+        "sourceUrl": { "type": "string", "minLength": 1, "pattern": "\\S" },
+        "summary": { "type": ["string", "null"] },
+        "status": { "type": ["string", "null"] }
+      }
+    },
+    "requirement": { "$ref": "rca-draft.schema.json#/$defs/finding" },
+    "symptom": { "$ref": "rca-draft.schema.json#/$defs/finding" },
+    "reproduction": { "$ref": "rca-draft.schema.json#/$defs/finding" },
+    "triage": { "$ref": "rca-draft.schema.json#/$defs/finding" },
+    "environment": { "$ref": "rca-draft.schema.json#/$defs/finding" },
+    "fix": { "$ref": "rca-draft.schema.json#/$defs/finding" },
+    "codeEvidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["repository", "commitSha", "finding"],
+        "properties": {
+          "repository": { "type": "string", "minLength": 1, "pattern": "\\S" },
+          "commitSha": { "type": "string", "pattern": "^([a-fA-F0-9]{40}|[a-fA-F0-9]{64})$" },
+          "finding": { "$ref": "rca-draft.schema.json#/$defs/finding" }
+        }
+      }
+    },
+    "hypotheses": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/provisionalFinding" }
+    },
+    "contributingFactors": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/provisionalFinding" }
+    },
+    "detectionGaps": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "rca-draft.schema.json#/$defs/finding" }
+    },
+    "preventionRecommendations": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/provisionalFinding" }
+    },
+    "regressionTestSuggestions": {
+      "$ref": "rca-draft.schema.json#/properties/regressionTestSuggestions"
+    },
+    "limitations": { "$ref": "#/$defs/nonEmptyList" },
+    "nextSteps": { "$ref": "#/$defs/nonEmptyList" }
+  },
+  "$defs": {
+    "provisionalFinding": {
+      "allOf": [
+        { "$ref": "rca-draft.schema.json#/$defs/finding" },
+        {
+          "type": "object",
+          "properties": { "status": { "enum": ["Estimated", "Unknown"] } }
+        }
+      ]
+    },
+    "nonEmptyList": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 1, "pattern": "\\S" }
+    }
+  }
+}
