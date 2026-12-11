@@ -151,6 +151,21 @@ npm run validate:rca -- fixtures/rca-draft.complete.json
 npm run render:rca -- fixtures/rca-draft.complete.json
 ```
 
+`npm run pilot:automation -- <evidence-bundle.json> <rca-draft.json>` checks
+whether matching post-merge evidence and a confirmed RCA draft pass the existing
+90-point gate for further review. This is a local, non-posting pilot: it does
+not independently verify references or merges, check Jira for duplicates,
+schedule a background job, or authorize a Jira comment. Never use synthetic
+fixtures to post. Background NanoClaw integration and its deployment remain
+unimplemented.
+
+`npm run verify:automation -- <evidence-bundle.json> <rca-draft.json>` adds
+read-only live checks for the Jira Bug, possible prior automated RCA comments,
+and merged GitHub PR SHAs. It requires host Jira credentials and authenticated
+`gh`. A passing result means only that these checks passed: it does not prove
+the cause or PR-to-Bug mapping, detect every human-written RCA, or prevent
+concurrent duplicates. It never writes to Jira. Review the evidence manually.
+
 The ambiguous evidence fixture is structurally valid but blocked. RCA
 validation reports the fixed rubric, mandatory blockers, disposition, and POC
 action. `phase2_eligible` is not approval to post. Every write remains

@@ -9,6 +9,8 @@
     "preflight": "node scripts/preflight.mjs",
     "doctor": "npm run preflight",
     "validate:evidence": "node scripts/validate-evidence.mjs",
+    "pilot:automation": "node scripts/automation-pilot.mjs",
+    "verify:automation": "node scripts/verify-automation.mjs",
     "validate:investigation": "node scripts/investigation.mjs validate",
     "render:investigation": "node scripts/investigation.mjs render",
     "validate:rca": "node scripts/evaluate-rca.mjs",
