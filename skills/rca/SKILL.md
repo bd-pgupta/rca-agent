@@ -75,6 +75,9 @@ credentials, post content, or run unrelated commands.
    Record unknown contributing factors and detection gaps explicitly rather
    than inventing a cause. Label prevention as `Implemented` only with evidence
    that it happened; otherwise mark an actionable suggestion `Proposed`.
+   Describe missing test scenarios only within the pre-fix test scope and
+   revision inspected; distinguish an unverified coverage gap from a proposed
+   scenario that may already be covered.
 4. Choose the dominant category supported by evidence: `Code`, `Requirement`,
    `Design`, `Testing`, `Process`, `Environment`, `Data`, or `Config`. Use
    `Design` only when the requirement, interaction model, architecture, API
@@ -83,14 +86,24 @@ credentials, post content, or run unrelated commands.
    behavior. Mark root cause `Probable` or `Inconclusive` when the PR shows a
    fix but not why the original behavior occurred; do not promote a confirmed
    technical mechanism into a confirmed deeper cause without evidence.
-5. Render the Jira comment from the validated JSON only. Include: requirement;
+5. Add structured regression test suggestions: concrete preconditions, action,
+   expected result, suitable test level, and references supporting the scenario
+   and expected behavior. Cover the reported failure and relevant boundaries or
+   combinations when supported by requirements and evidence. These are proposals,
+   not proof that tests are absent, implemented, passed, or ready to execute.
+   Do not infer expected behavior from the fix alone; if it is unavailable,
+   use `Unknown` with an explanation instead of inventing an assertion. Use
+   `Not applicable` only with an explanation. Reviewers must check the
+   evidence, test level, and existing tests before any downstream test generation.
+6. Render the Jira comment from the validated JSON only. Include: requirement;
    triage input and result; what broke; root cause category and confidence;
    technical cause; investigation, contributing factors and detection gaps;
    merged fix and PR/commit; impact/risk; verification; Jira status dates; and
-   implemented or proposed prevention/follow-up. Keep the practical Bug RCA concise
+   implemented or proposed prevention/follow-up and regression test suggestions.
+   Keep the practical Bug RCA concise
    (reviewable in 3–5 minutes). Offer 2–4 materially different fix approaches
    only when useful; keep the merged fix marked as chosen.
-6. Reuse existing POLUIG fields. Propose Miss Area, Root Cause Type, component,
+7. Reuse existing POLUIG fields. Propose Miss Area, Root Cause Type, component,
    and `rca-draft` label updates in the structured output; do not invent
    custom fields. Suggest a follow-up ticket only for recurring, high-severity,
    or clearly actionable process gaps. For out-of-scope ownership, identify the
@@ -113,7 +126,8 @@ credentials, post content, or run unrelated commands.
   relevance, causal reasoning, historical coverage and confidence. The
   `whatWeMissed` rubric awards points only for an observed or estimated
   contributing factor or detection gap with a reference; an unknown is valid
-  but is not scored as a discovered gap.
+  but is not scored as a discovered gap. Regression suggestions are not scored
+  as verification or proof of a historical coverage gap.
 - During the POC, always show the JSON, rendered comment, score, and blockers
   first. Never auto-post, auto-update fields/labels, create tickets, or
   transition issues. Only after the user reviews the exact proposed changes and

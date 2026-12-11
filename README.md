@@ -37,11 +37,22 @@ evidence is missing; a fix or new regression test alone does not establish the
 original intent or the absence of earlier coverage. Prevention is labeled
 Implemented or Proposed.
 
-RCA drafts now use schema version `1.1`: migrate `1.0` drafts by replacing
-`whatWeMissed` with `causalAnalysis` and adding a status to each prevention
-item, using the synthetic fixture as a shape example. Do not infer missing
-findings or evidence during migration. The separate evidence-bundle schema is
-unchanged. Validation checks structure and reference presence, not whether
+New RCA drafts use schema version `1.2`. In addition to the causal analysis and
+prevention sections, they include `regressionTestSuggestions`: either proposed
+scenarios with preconditions, action, expected result, test level and evidence
+references, or an explained `Unknown` / `Not applicable` status. Suggestions
+are proposals, not evidence that tests are missing, implemented, or passing.
+Evidence must support expected behavior; when it does not, use `Unknown`.
+Reviewers must check the evidence and existing coverage before using suggestions
+for test generation. No automated test-generation integration is provided.
+
+Existing `1.1` drafts remain valid and render regression suggestions as
+unavailable. To migrate, set `schemaVersion` to `1.2` and add
+`regressionTestSuggestions`, using the synthetic fixture as a shape example.
+Use `Unknown` rather than inferring missing suggestions or evidence. For `1.0`
+drafts, also replace `whatWeMissed` with `causalAnalysis` and add a status to
+each prevention item. The separate evidence-bundle schema and quality rubric
+are unchanged. Validation checks structure and reference presence, not whether
 the evidence proves a claim; reviewers must verify that independently.
 
 ## Shared agent guidance

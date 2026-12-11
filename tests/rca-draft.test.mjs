@@ -153,6 +153,61 @@ test('requires evidence for implemented prevention and a stated root cause', asy
   assert.ok(evaluateRcaDraft(draft).mandatoryBlockers.some((blocker) => blocker.includes('stated root cause')));
 });
 
+test('requires complete, evidence-backed proposed regression scenarios in 1.2 drafts', async () => {
+  const draft = await readCompleteDraft();
+  delete draft.regressionTestSuggestions;
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+
+  draft.regressionTestSuggestions = { status: 'Proposed', explanation: null, scenarios: [] };
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+  draft.regressionTestSuggestions = (await readCompleteDraft()).regressionTestSuggestions;
+  draft.regressionTestSuggestions.scenarios[0].evidenceRefs = [];
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+  draft.regressionTestSuggestions.scenarios[0].evidenceRefs = ['https://jira.example/browse/POLUIG-9001'];
+  draft.regressionTestSuggestions.scenarios[0].expectedResult = ' ';
+  assert.equal(evaluateRcaDraft(draft).valid, false);
+});
+
+test('renders proposed regression scenarios without treating them as verification or a discovered gap', async () => {
+  const draft = await readCompleteDraft();
+  const unknown = { status: 'Unknown', text: null, evidenceRefs: [] };
+  draft.causalAnalysis.contributingFactors = [unknown];
+  draft.causalAnalysis.detectionGaps = [unknown];
+  const result = evaluateRcaDraft(draft);
+  const markdown = renderRcaMarkdown(draft);
+
+  assert.equal(result.rubric.whatWeMissed, 0);
+  assert.match(markdown, /\*\*Regression test suggestions:\*\*\n- Proposed: Preserve a zero value/);
+  assert.match(markdown, /Preconditions: The existing value is zero/);
+  assert.match(markdown, /Action: Update the component/);
+  assert.match(markdown, /Expected result: The existing value remains zero\.\n    - Evidence: https:\/\/jira\.example/);
+});
+
+test('unknown or inapplicable regression suggestions require a reason and no scenarios', async () => {
+  const draft = await readCompleteDraft();
+  const scenario = draft.regressionTestSuggestions.scenarios[0];
+  for (const status of ['Unknown', 'Not applicable']) {
+    draft.regressionTestSuggestions = { status, explanation: 'Expected behavior is unavailable.', scenarios: [] };
+    assert.equal(evaluateRcaDraft(draft).valid, true);
+    assert.match(renderRcaMarkdown(draft), new RegExp(`${status}: Expected behavior is unavailable\\.`));
+    draft.regressionTestSuggestions.explanation = ' ';
+    assert.equal(evaluateRcaDraft(draft).valid, false);
+    draft.regressionTestSuggestions.explanation = 'Expected behavior is unavailable.';
+    draft.regressionTestSuggestions.scenarios = [scenario];
+    assert.equal(evaluateRcaDraft(draft).valid, false);
+  }
+});
+
+test('existing 1.1 drafts remain valid and show unavailable regression suggestions', async () => {
+  const draft = await readCompleteDraft();
+  draft.schemaVersion = '1.1';
+  delete draft.regressionTestSuggestions;
+
+  assert.equal(evaluateRcaDraft(draft).valid, true);
+  assert.match(renderRcaMarkdown(draft), /\*\*Regression test suggestions:\*\*\nUnknown: Not available in source \(legacy draft\)/);
+  assert.match(renderSprintReport({ sprint: 'test', items: [draft] }), /Bugs analyzed: 1/);
+});
+
 test('renders technical, causal and detection findings and prevention status with evidence', async () => {
   const draft = await readCompleteDraft();
   draft.followUp.prevention.push({

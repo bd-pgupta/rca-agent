@@ -1,5 +1,5 @@
 {
-  "schemaVersion": "1.1",
+  "schemaVersion": "1.2",
   "metadata": {
     "jiraKey": "POLUIG-9001",
     "rcaState": "Technical",
@@ -222,6 +222,20 @@
     ],
     "followUpTicketKeys": [],
     "noFollowUpReason": null
+  },
+  "regressionTestSuggestions": {
+    "status": "Proposed",
+    "explanation": null,
+    "scenarios": [
+      {
+        "title": "Preserve a zero value when the optional input is absent",
+        "testLevel": "unit",
+        "preconditions": "The existing value is zero and the optional input is absent.",
+        "action": "Update the component without providing the optional input.",
+        "expectedResult": "The existing value remains zero.",
+        "evidenceRefs": ["https://jira.example/browse/POLUIG-9001"]
+      }
+    ]
   },
   "proposedJiraUpdates": {
     "missArea": "Testing Miss",

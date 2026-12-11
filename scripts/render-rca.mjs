@@ -52,6 +52,17 @@ export function renderRcaMarkdown(draft) {
   const prevention = draft.followUp.prevention.length > 0
     ? draft.followUp.prevention.map((item) => `- ${item.status}: ${renderEvidence(item.text, item.evidenceRefs, '  ')}`).join('\n')
     : draft.followUp.noFollowUpReason || unavailable;
+  const suggestions = draft.regressionTestSuggestions;
+  const regressionTests = !suggestions
+    ? `Unknown: ${unavailable} (legacy draft)`
+    : suggestions.status === 'Proposed'
+      ? [
+        ...(suggestions.explanation?.trim() ? [suggestions.explanation] : []),
+        ...suggestions.scenarios.map((scenario) =>
+          `- Proposed: ${scenario.title} (${scenario.testLevel})\n  - Preconditions: ${scenario.preconditions}\n  - Action: ${scenario.action}\n  - Expected result: ${renderEvidence(scenario.expectedResult, scenario.evidenceRefs, '    ')}`,
+        ),
+      ].join('\n')
+      : `${suggestions.status}: ${suggestions.explanation}`;
   const alternatives = draft.alternatives.length > 0
     ? draft.alternatives.map((item) =>
       `- ${item.description} — Benefit: ${item.benefit}; tradeoff: ${item.tradeoff}; not chosen because: ${item.whyNotChosen}`,
@@ -77,6 +88,7 @@ export function renderRcaMarkdown(draft) {
     `**Verification:**\n- Reproduced: ${draft.verification.reproduction}\n- Tests:\n${tests}\n- QA: ${draft.verification.qaStatus}\n- Deployment: ${draft.verification.deploymentStatus}\n- Production verified: ${draft.verification.productionVerified === null ? unavailable : draft.verification.productionVerified ? 'Yes' : 'No'}`,
     `**Jira status details:** ${renderEvidence(statusSummary, draft.statusDetails.evidenceRefs)}`,
     `**Follow-up / prevention:**\n${prevention}`,
+    `**Regression test suggestions:**\n${regressionTests}`,
     `**Alternative approaches:**\n${alternatives}`,
     '_Automated RCA draft. Evidence and gaps are recorded above._',
   ].join('\n\n');
